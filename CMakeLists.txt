@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
-option(MODERNSTYLE_BUILD_PLUGIN "Build the QStyle plugin (usable via -style modern / winui / windows10)" ON)
+option(MODERNSTYLE_BUILD_PLUGIN "Build the QStyle plugin (usable via -style lumen / modern / winui / windows10)" ON)
 option(MODERNSTYLE_BUILD_DEMO "Build the widget gallery demo" ON)
 set(MODERNSTYLE_QT_MAJOR_VERSION "" CACHE STRING "Qt major version to use (5 or 6); empty picks Qt6, then Qt5")
 
@@ -26,6 +26,8 @@ add_library(modernstyle STATIC
   src/WinUIStyle.cpp
   src/Windows10Style.h
   src/Windows10Style.cpp
+  src/LumenStyle.h
+  src/LumenStyle.cpp
 )
 add_library(ModernStyle::ModernStyle ALIAS modernstyle)
 target_include_directories(modernstyle PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)

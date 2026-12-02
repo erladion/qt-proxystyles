@@ -1,8 +1,22 @@
+#include "LumenStyle.h"
 #include "ModernStyle.h"
 #include "WinUIStyle.h"
 #include "Windows10Style.h"
 
 #include <QApplication>
+#include <QCalendarWidget>
+#include <QCommandLinkButton>
+#include <QDial>
+#include <QDockWidget>
+#include <QFontComboBox>
+#include <QKeySequenceEdit>
+#include <QLCDNumber>
+#include <QMdiArea>
+#include <QMdiSubWindow>
+#include <QPlainTextEdit>
+#include <QScrollBar>
+#include <QTimeEdit>
+#include <QToolBox>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCommandLineParser>
@@ -229,6 +243,123 @@ QWidget* createTextPage() {
   return edit;
 }
 
+QToolButton* toolButton(const QString& text, QToolButton::ToolButtonPopupMode mode, QMenu* menu) {
+  QToolButton* button = new QToolButton;
+  button->setText(text);
+  button->setPopupMode(mode);
+  button->setMenu(menu);
+  return button;
+}
+
+QWidget* createMorePage() {
+  QWidget* page = new QWidget;
+  QGridLayout* layout = new QGridLayout(page);
+
+  QGroupBox* tools = new QGroupBox(QStringLiteral("Tool buttons"));
+  QHBoxLayout* toolsLayout = new QHBoxLayout(tools);
+  QMenu* menu = new QMenu(tools);
+  menu->addAction(QStringLiteral("Alpha"));
+  menu->addAction(QStringLiteral("Beta"));
+  QToolButton* plain = new QToolButton;
+  plain->setText(QStringLiteral("Plain"));
+  QToolButton* toggle = new QToolButton;
+  toggle->setText(QStringLiteral("Toggle"));
+  toggle->setCheckable(true);
+  toggle->setChecked(true);
+  QToolButton* raised = new QToolButton;
+  raised->setText(QStringLiteral("Auto-raise"));
+  raised->setAutoRaise(true);
+  QToolButton* raisedToggle = new QToolButton;
+  raisedToggle->setText(QStringLiteral("Raised toggle"));
+  raisedToggle->setAutoRaise(true);
+  raisedToggle->setCheckable(true);
+  raisedToggle->setChecked(true);
+  toolsLayout->addWidget(plain);
+  toolsLayout->addWidget(toggle);
+  toolsLayout->addWidget(toolButton(QStringLiteral("Instant"), QToolButton::InstantPopup, menu));
+  toolsLayout->addWidget(toolButton(QStringLiteral("Split"), QToolButton::MenuButtonPopup, menu));
+  toolsLayout->addWidget(raised);
+  toolsLayout->addWidget(raisedToggle);
+  toolsLayout->addStretch();
+
+  QGroupBox* misc = new QGroupBox(QStringLiteral("Dials, LCD and more"));
+  misc->setCheckable(true);
+  QGridLayout* miscLayout = new QGridLayout(misc);
+  QDial* dial = new QDial;
+  dial->setValue(35);
+  dial->setFixedSize(72, 72);
+  QLCDNumber* lcd = new QLCDNumber(4);
+  lcd->display(35);
+  QObject::connect(dial, &QDial::valueChanged, lcd, QOverload<int>::of(&QLCDNumber::display));
+  QSlider* vertical = new QSlider(Qt::Vertical);
+  vertical->setValue(40);
+  vertical->setTickPosition(QSlider::TicksRight);
+  QProgressBar* verticalProgress = new QProgressBar;
+  verticalProgress->setOrientation(Qt::Vertical);
+  verticalProgress->setValue(70);
+  QScrollBar* scroll = new QScrollBar(Qt::Horizontal);
+  scroll->setRange(0, 100);
+  scroll->setPageStep(20);
+  scroll->setValue(30);
+  QFrame* line = new QFrame;
+  line->setFrameShape(QFrame::HLine);
+  QFontComboBox* font = new QFontComboBox;
+  QKeySequenceEdit* keys = new QKeySequenceEdit(QKeySequence(QStringLiteral("Ctrl+Shift+K")));
+  QTimeEdit* time = new QTimeEdit(QTime(9, 30));
+  time->setButtonSymbols(QAbstractSpinBox::PlusMinus);
+  QCommandLinkButton* link = new QCommandLinkButton(QStringLiteral("Command link"), QStringLiteral("With a description"));
+  miscLayout->addWidget(dial, 0, 0, 2, 1);
+  miscLayout->addWidget(lcd, 0, 1);
+  miscLayout->addWidget(scroll, 1, 1);
+  miscLayout->addWidget(vertical, 0, 2, 3, 1);
+  miscLayout->addWidget(verticalProgress, 0, 3, 3, 1);
+  miscLayout->addWidget(line, 2, 0, 1, 2);
+  miscLayout->addWidget(font, 3, 0, 1, 2);
+  miscLayout->addWidget(keys, 4, 0, 1, 2);
+  miscLayout->addWidget(time, 3, 2, 1, 2);
+  miscLayout->addWidget(link, 5, 0, 1, 4);
+
+  QToolBox* toolBox = new QToolBox;
+  QCalendarWidget* calendar = new QCalendarWidget;
+  calendar->setGridVisible(false);
+  toolBox->addItem(calendar, QStringLiteral("Calendar"));
+  QPlainTextEdit* notes = new QPlainTextEdit(QStringLiteral("Plain text edit"));
+  toolBox->addItem(notes, QStringLiteral("Notes"));
+  toolBox->addItem(new QLabel(QStringLiteral("Third page")), QStringLiteral("More"));
+
+  QTabWidget* sideTabs = new QTabWidget;
+  sideTabs->setTabPosition(QTabWidget::West);
+  sideTabs->addTab(new QLabel(QStringLiteral("West tabs")), QStringLiteral("One"));
+  sideTabs->addTab(new QLabel(QStringLiteral("Second")), QStringLiteral("Two"));
+
+  QTabWidget* closable = new QTabWidget;
+  closable->setDocumentMode(true);
+  closable->setTabsClosable(true);
+  closable->setMovable(true);
+  for (const QString& name : {QStringLiteral("main.cpp"), QStringLiteral("style.h"), QStringLiteral("notes.md")}) {
+    closable->addTab(new QLabel(QStringLiteral("Document mode, closable")), name);
+  }
+  QObject::connect(closable, &QTabWidget::tabCloseRequested, closable, &QTabWidget::removeTab);
+
+  QMdiArea* mdi = new QMdiArea;
+  for (int i = 0; i < 2; i++) {
+    QMdiSubWindow* sub = mdi->addSubWindow(new QLabel(QStringLiteral("  MDI window %1").arg(i + 1)));
+    sub->setWindowTitle(QStringLiteral("Window %1").arg(i + 1));
+    sub->resize(200, 110);
+    sub->move(20 + i * 90, 10 + i * 40);
+  }
+
+  layout->addWidget(tools, 0, 0, 1, 2);
+  layout->addWidget(misc, 1, 0);
+  layout->addWidget(toolBox, 1, 1, 2, 1);
+  layout->addWidget(sideTabs, 2, 0);
+  layout->addWidget(closable, 3, 0);
+  layout->addWidget(mdi, 3, 1);
+  layout->setColumnStretch(0, 1);
+  layout->setColumnStretch(1, 1);
+  return page;
+}
+
 // Theme index follows the styles' Theme enums: System, Light, Dark
 struct StyleControls {
   int m_theme;
@@ -240,7 +371,7 @@ struct StyleControls {
 class Gallery : public QMainWindow {
 public:
   explicit Gallery(const StyleControls& controls) : m_controls(controls) {
-    setWindowTitle(QStringLiteral("ModernStyle Gallery"));
+    setWindowTitle(QStringLiteral("Style Gallery"));
 
     QMenu* fileMenu = menuBar()->addMenu(QStringLiteral("&File"));
     fileMenu->addAction(QStringLiteral("&New"))->setShortcut(QKeySequence::New);
@@ -279,8 +410,15 @@ public:
     tabs->addTab(createControlsPage(), QStringLiteral("Controls"));
     tabs->addTab(createViewsPage(), QStringLiteral("Views"));
     tabs->addTab(createTextPage(), QStringLiteral("Text"));
+    tabs->addTab(createMorePage(), QStringLiteral("More"));
     setCentralWidget(tabs);
     m_pTabs = tabs;
+
+    QDockWidget* dock = new QDockWidget(QStringLiteral("Inspector"), this);
+    QListWidget* dockList = new QListWidget;
+    dockList->addItems({QStringLiteral("Geometry"), QStringLiteral("Palette"), QStringLiteral("Font")});
+    dock->setWidget(dockList);
+    addDockWidget(Qt::RightDockWidgetArea, dock);
 
     statusBar()->showMessage(QStringLiteral("Ready"));
   }
@@ -305,8 +443,8 @@ int main(int argc, char* argv[]) {
   parser.addHelpOption();
   QCommandLineOption themeOption(QStringLiteral("theme"), QStringLiteral("system, light or dark."),
                                  QStringLiteral("theme"), QStringLiteral("system"));
-  QCommandLineOption styleOption(QStringLiteral("style-name"), QStringLiteral("modern, winui or windows10."),
-                                 QStringLiteral("name"), QStringLiteral("modern"));
+  QCommandLineOption styleOption(QStringLiteral("style-name"), QStringLiteral("lumen, modern, winui or windows10."),
+                                 QStringLiteral("name"), QStringLiteral("lumen"));
   QCommandLineOption screenshotOption(QStringLiteral("screenshot"),
                                       QStringLiteral("Save each gallery tab as <prefix>-<n>.png and exit."),
                                       QStringLiteral("prefix"));
@@ -341,13 +479,20 @@ int main(int argc, char* argv[]) {
     controls.m_setAccent = [style](const QColor& accent) { style->setAccentColor(accent); };
     controls.m_accents = {QColor(0x00, 0x78, 0xD4), QColor(0x88, 0x17, 0x98), QColor(0x10, 0x7C, 0x10),
                           QColor(0xCA, 0x50, 0x10), QColor(0xE8, 0x11, 0x23)};
-  } else {
+  } else if (styleName == QLatin1String("modern")) {
     ModernStyle* style = new ModernStyle(ModernStyle::Theme(controls.m_theme));
     QApplication::setStyle(style);
     controls.m_setTheme = [style](int theme) { style->setTheme(ModernStyle::Theme(theme)); };
     controls.m_setAccent = [style](const QColor& accent) { style->setAccentColor(accent); };
     controls.m_accents = {QColor(0x35, 0x84, 0xE4), QColor(0x8B, 0x5C, 0xF6), QColor(0x10, 0xB9, 0x81),
                           QColor(0xF5, 0x9E, 0x0B), QColor(0xEF, 0x44, 0x44)};
+  } else {
+    LumenStyle* style = new LumenStyle(LumenStyle::Theme(controls.m_theme));
+    QApplication::setStyle(style);
+    controls.m_setTheme = [style](int theme) { style->setTheme(LumenStyle::Theme(theme)); };
+    controls.m_setAccent = [style](const QColor& accent) { style->setAccentColor(accent); };
+    controls.m_accents = {QColor(0x2F, 0x6F, 0xEB), QColor(0x7C, 0x3A, 0xED), QColor(0x05, 0x96, 0x69),
+                          QColor(0xD9, 0x77, 0x06), QColor(0xDC, 0x26, 0x26)};
   }
 
   Gallery gallery(controls);

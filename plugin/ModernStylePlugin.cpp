@@ -1,3 +1,4 @@
+#include "LumenStyle.h"
 #include "ModernStyle.h"
 #include "WinUIStyle.h"
 #include "Windows10Style.h"
@@ -11,6 +12,15 @@ class ModernStylePlugin : public QStylePlugin {
 public:
   QStyle* create(const QString& key) override {
     const QString name = key.toLower();
+    if (name == QLatin1String("lumen")) {
+      return new LumenStyle(LumenStyle::Theme::System);
+    }
+    if (name == QLatin1String("lumen-light")) {
+      return new LumenStyle(LumenStyle::Theme::Light);
+    }
+    if (name == QLatin1String("lumen-dark")) {
+      return new LumenStyle(LumenStyle::Theme::Dark);
+    }
     if (name == QLatin1String("modern")) {
       return new ModernStyle(ModernStyle::Theme::System);
     }

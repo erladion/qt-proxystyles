@@ -1,10 +1,13 @@
 # ModernStyle
 
-Three `QProxyStyle`s for Qt Widgets that work with **Qt 5.12+ and Qt 6**. All three are built on
+Four `QProxyStyle`s for Qt Widgets that work with **Qt 5.12+ and Qt 6**. All are built on
 Fusion and redraw buttons, inputs, check boxes and radio buttons, sliders, progress bars, scroll bars, tabs,
 menus, headers and item-view selections. Each ships its own light and dark palettes with a
 configurable accent color.
 
+- **`LumenStyle`**: a palette-driven modern style that draws every Qt widget type itself. Hovered,
+  pressed and toggled buttons get an accent border; the current tab gets an accent bar along the
+  edge facing its page. See [LumenStyle](#lumenstyle) below.
 - **`ModernStyle`**: a neutral flat, rounded look.
 - **`WinUIStyle`**: mimics WinUI 3 / Windows 11 (Fluent Design). It uses WinUI's theme colors,
   translucent control fills, borders with a darker bottom edge (lighter top edge in dark mode),
@@ -22,7 +25,8 @@ configurable accent color.
 ```sh
 cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/gcc_64
 cmake --build build
-./build/modernstyle-demo                            # widget gallery, ModernStyle
+./build/modernstyle-demo                            # widget gallery, LumenStyle
+./build/modernstyle-demo --style-name modern        # widget gallery, ModernStyle
 ./build/modernstyle-demo --style-name winui         # widget gallery, WinUIStyle
 ./build/modernstyle-demo --style-name windows10     # widget gallery, Windows10Style
 ```
@@ -81,6 +85,7 @@ QApplication::setFont(Windows10Style::recommendedFont());   // optional: Segoe U
 Point Qt at the plugin and select the style by name:
 
 ```sh
+QT_PLUGIN_PATH=/path/to/build/plugins someapp -style lumen       # or lumen-light / lumen-dark
 QT_PLUGIN_PATH=/path/to/build/plugins someapp -style modern      # or modern-light / modern-dark
 QT_PLUGIN_PATH=/path/to/build/plugins someapp -style winui       # or winui-light / winui-dark
 QT_PLUGIN_PATH=/path/to/build/plugins someapp -style windows10   # or windows10-light / windows10-dark
@@ -88,6 +93,45 @@ QT_PLUGIN_PATH=/path/to/build/plugins someapp -style windows10   # or windows10-
 
 The plugin only loads into an app built against the same major Qt version (and a compatible
 minor version) as the plugin.
+
+## LumenStyle
+
+```cpp
+#include "LumenStyle.h"
+
+auto* style = new LumenStyle(LumenStyle::Theme::System);   // or Light / Dark, optional accent color
+QApplication::setStyle(style);
+
+style->setTheme(LumenStyle::Theme::Dark);
+style->setAccentColor(QColor("#7c3aed"));
+```
+
+Every color is read from the palette at paint time, so `QApplication::setPalette()` and
+`QWidget::setPalette()` restyle it fully, per widget if you like:
+
+| Role | Used for |
+|---|---|
+| `Highlight` | The accent: hover/toggle borders, tab bar, default button, checked indicators, sliders, progress, focus |
+| `HighlightedText` | Text and marks on the accent (default button, check marks) |
+| `Window` / `WindowText` | Backgrounds and labels; also decides light vs dark. All borders, tracks and hover tints are mixed from these two |
+| `Base` / `Text` | Fields, views, menus, tab pages; selections are a `Highlight` tint over `Base`, so text keeps its `Text` color |
+| `Button` / `ButtonText` | Buttons, fixed-list combos, tool box pages, dial and slider knobs (dark) |
+| `AlternateBase`, `ToolTipBase` / `ToolTipText`, `PlaceholderText` | As named |
+
+The style installs its light or dark palette when it becomes the application style. On Qt 6 it
+leaves the palette alone if the application already set one, so a custom palette works either way.
+`setTheme()` and `setAccentColor()` replace only roles that still match the style's own palette.
+`LumenStyle::lightPalette()` / `darkPalette()` are public, as a starting point for your own.
+
+Coverage: push, flat, default, menu and command-link buttons; tool buttons (auto-raise, checkable,
+instant and split menus); check boxes and radio buttons; line edits, text edits, spin boxes
+(arrows or plus/minus), date/time edits and editable or fixed combo boxes with menu-style popups;
+sliders with ticks, dials, scroll bars without arrows, determinate and busy progress bars; tab bars
+in all four orientations, document mode and closable tabs; menus, menu bars, tool bars, status bars
+and size grips; headers, list/tree/table selections, hover rows and branch indicators; group boxes
+(flat and checkable), tool boxes, dock widgets, MDI title bars, splitters, frames and lines, tooltips,
+rubber bands, and the calendar widget. Title bar, dock and clear-button icons are drawn as vector
+glyphs in the current palette.
 
 ## Notes
 
