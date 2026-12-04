@@ -24,8 +24,10 @@
 #include <QStyleHints>
 #include <QStyleOption>
 #include <QTabBar>
+#include <QTableView>
 #include <QTextEdit>
 #include <QTimer>
+#include <QTreeView>
 #include <QtMath>
 
 namespace {
@@ -1235,6 +1237,12 @@ void LumenStyle::drawItemBackground(const QStyleOption* option, QPainter* painte
   }
   const bool selected = item->state & State_Selected;
   const bool hovered = (item->state & State_Enabled) && (item->state & State_MouseOver);
+  /*
+    Trees and tables draw the row background under every cell before the delegate paints,
+    so hover lives there. Painting it again in the cell background would cover whatever a
+    custom delegate drew first, such as its own selection.
+  */
+  const bool rowBased = qobject_cast<const QTreeView*>(widget) || qobject_cast<const QTableView*>(widget);
 
   if (!isRow && item->backgroundBrush.style() != Qt::NoBrush) {
     const QPointF origin = painter->brushOrigin();
@@ -1249,7 +1257,7 @@ void LumenStyle::drawItemBackground(const QStyleOption* option, QPainter* painte
     if (hovered) {
       fill = mix(fill, roleColor(option, QPalette::Highlight), 0.08);
     }
-  } else if (hovered) {
+  } else if (hovered && (isRow || !rowBased)) {
     fill = rowHoverColor(option);
   } else if (isRow && (item->features & QStyleOptionViewItem::Alternate)) {
     fill = roleColor(option, QPalette::AlternateBase);
