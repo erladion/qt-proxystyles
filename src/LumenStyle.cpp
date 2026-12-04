@@ -732,12 +732,10 @@ void LumenStyle::polish(QApplication* application) {
     installPalette(false);
     return;
   }
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
   // The application chose its own palette before setting the style
   if (application->testAttribute(Qt::AA_SetPalette)) {
     return;
   }
-#endif
   m_installedPalette = standardPalette();
   m_paletteInstalled = true;
   QApplication::setPalette(m_installedPalette);

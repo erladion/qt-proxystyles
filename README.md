@@ -45,9 +45,8 @@ to choose.
 | `Button` / `ButtonText` | Buttons, fixed-list combos, tool box pages, dial and slider knobs (dark) |
 | `AlternateBase`, `ToolTipBase` / `ToolTipText`, `PlaceholderText` | As named |
 
-The style installs its light or dark palette when it becomes the application style. On Qt 6 it
-leaves the palette alone if the application already set one. On Qt 5, set your own palette after
-`setStyle()`. `setTheme()` and `setAccentColor()` replace only roles that still match the style's own
+The style installs its light or dark palette when it becomes the application style, unless the
+application already set one, so `setPalette()` works before or after `setStyle()`. `setTheme()` and `setAccentColor()` replace only roles that still match the style's own
 palette. `LumenStyle::lightPalette()` and `darkPalette()` are public, as a starting point for your own.
 
 ## Coverage

@@ -18,7 +18,7 @@ class QTimer;
   bar along the edge facing its page. Light or dark is read from the Window color.
 
   When set as the application style, it installs its own light or dark palette,
-  unless the application already set a palette (Qt 6).
+  unless the application already set a palette.
 */
 class LumenStyle : public QProxyStyle {
   Q_OBJECT
