@@ -1188,9 +1188,11 @@ void LumenStyle::drawIndicator(const QStyleOption* option, QPainter* painter, bo
     QColor fill = pressed ? accentPressed(accent, dark) : hovered ? accentHover(accent, dark) : accent;
     const QColor mark = roleColor(option, QPalette::HighlightedText);
     if (isRadio) {
-      fillEllipse(painter, box, fill);
-      const qreal dot = size * (hovered ? 0.21 : 0.18);
-      fillEllipse(painter, QRectF(box.center() - QPointF(dot, dot), QSizeF(2 * dot, 2 * dot)), mark);
+      // Accent ring around an accent dot, on the normal field background
+      const QColor base = roleColor(option, QPalette::Base);
+      fillEllipse(painter, box, pressed ? mix(base, accent, 0.15) : base, fill, 1.5);
+      const qreal dot = size * (hovered ? 0.27 : 0.24);
+      fillEllipse(painter, QRectF(box.center() - QPointF(dot, dot), QSizeF(2 * dot, 2 * dot)), fill);
     } else {
       fillRounded(painter, box, SMALL_RADIUS, fill);
       if (partial) {
